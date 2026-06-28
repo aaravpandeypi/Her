@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Vidushi</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --crimson:    #8B0000;
+    --deep:       #3A0000;
+    --abyss:      #0D0000;
+    --petal:      #C2185B;
+    --blush:      #FFB3C1;
+    --gold:       #C9A96E;
+    --white:      #FFF8F8;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--abyss);
+    color: var(--white);
+    font-family: 'Jost', sans-serif;
+    font-weight: 200;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── Floating petals canvas ── */
+  #petals {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Gradient sections ── */
+  .gradient-wrap {
+    background: linear-gradient(180deg,
+      #0D0000 0%,
+      #1A0000 15%,
+      #3A0000 40%,
+      #6B0000 62%,
+      #8B0000 75%,
+      #6B0000 85%,
+      #1A0000 95%,
+      #0D0000 100%
+    );
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    position: relative;
+    z-index: 1;
+    background: radial-gradient(ellipse at 50% 60%, #5C0000 0%, #1A0000 50%, #0D0000 100%);
+  }
+
+  .eyebrow {
+    font-family: 'Jost', sans-serif;
+    font-weight: 200;
+    font-size: clamp(0.65rem, 2vw, 0.8rem);
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fadeUp 1.2s ease 0.4s forwards;
+  }
+
+  .hero-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-style: italic;
+    font-size: clamp(4rem, 18vw, 9rem);
+    line-height: 0.95;
+    color: var(--white);
+    margin: 0.2em 0 0.1em;
+    opacity: 0;
+    transform: translateY(24px);
+    animation: fadeUp 1.4s ease 0.8s forwards;
+    text-shadow: 0 0 80px rgba(139,0,0,0.6);
+  }
+
+  .hero-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-style: italic;
+    font-size: clamp(1rem, 4vw, 1.4rem);
+    color: var(--blush);
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fadeUp 1.4s ease 1.2s forwards;
+    letter-spacing: 0.04em;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    animation: fadeUp 1s ease 2.2s forwards;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--gold);
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .scroll-hint span { display: block; }
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: lineGrow 2s ease 2.5s infinite;
+  }
+
+  /* ── LETTER sections ── */
+  .section {
+    padding: 6rem 2rem;
+    max-width: 680px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+
+  .section.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 2rem;
+  }
+
+  .verse {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(1.3rem, 4.5vw, 1.85rem);
+    line-height: 1.75;
+    color: var(--white);
+  }
+
+  .verse em {
+    font-style: italic;
+    color: var(--blush);
+  }
+
+  .divider {
+    width: 1px;
+    height: 80px;
+    background: linear-gradient(to bottom, transparent, var(--crimson), transparent);
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── ROSE illustration ── */
+  .rose-wrap {
+    text-align: center;
+    padding: 3rem 0 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── THE QUESTION ── */
+  #question {
+    min-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    position: relative;
+    z-index: 1;
+    background: radial-gradient(ellipse at 50% 40%, #6B0000 0%, #1A0000 55%, #0D0000 100%);
+  }
+
+  .question-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+
+  #question.visible .question-label { opacity: 1; transform: translateY(0); }
+
+  .big-question {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-style: italic;
+    font-size: clamp(2.2rem, 9vw, 4.5rem);
+    line-height: 1.2;
+    color: var(--white);
+    margin-bottom: 3rem;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 1s ease 0.3s, transform 1s ease 0.3s;
+  }
+
+  #question.visible .big-question { opacity: 1; transform: translateY(0); }
+
+  .answer-btns {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 1s ease 0.6s, transform 1s ease 0.6s;
+  }
+
+  #question.visible .answer-btns { opacity: 1; transform: translateY(0); }
+
+  .btn-yes {
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    font-size: 1rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 1rem 3rem;
+    border: 1px solid var(--gold);
+    background: transparent;
+    color: var(--gold);
+    cursor: pointer;
+    transition: background 0.4s, color 0.4s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-yes::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--crimson);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+    z-index: -1;
+  }
+
+  .btn-yes:hover::before { transform: scaleX(1); }
+  .btn-yes:hover { color: var(--white); border-color: var(--crimson); transform: scale(1.04); }
+  .btn-yes:active { transform: scale(0.98); }
+
+  .btn-no {
+    font-family: 'Jost', sans-serif;
+    font-weight: 200;
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.3);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    transition: color 0.3s;
+    position: relative;
+  }
+
+  .btn-no:hover { color: rgba(255,255,255,0.6); }
+
+  /* ── YES screen ── */
+  #yes-screen {
+    display: none;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 50% 50%, #8B0000 0%, #1A0000 60%, #0D0000 100%);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    position: relative;
+    z-index: 10;
+  }
+
+  .yes-heart {
+    font-size: 5rem;
+    animation: heartPop 0.6s ease forwards, pulse 2s ease 0.6s infinite;
+    display: block;
+    margin-bottom: 2rem;
+    filter: drop-shadow(0 0 30px rgba(194,24,91,0.8));
+  }
+
+  .yes-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(2rem, 8vw, 3.5rem);
+    font-weight: 300;
+    color: var(--white);
+    margin-bottom: 1.5rem;
+    text-shadow: 0 0 60px rgba(139,0,0,0.8);
+  }
+
+  .yes-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.1rem, 3.5vw, 1.4rem);
+    line-height: 1.8;
+    color: var(--blush);
+    max-width: 500px;
+    font-style: italic;
+  }
+
+  /* ── NO screen ── */
+  #no-screen {
+    display: none;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 50% 50%, #1A0000 0%, #0D0000 100%);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    position: relative;
+    z-index: 10;
+  }
+
+  .no-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.8rem, 7vw, 3rem);
+    font-weight: 300;
+    color: var(--white);
+    margin-bottom: 1.5rem;
+  }
+
+  .no-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1rem, 3vw, 1.3rem);
+    line-height: 1.8;
+    color: var(--blush);
+    max-width: 480px;
+    font-style: italic;
+    margin-bottom: 2.5rem;
+  }
+
+  .btn-reconsider {
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    font-size: 0.9rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.9rem 2.5rem;
+    border: 1px solid var(--crimson);
+    background: transparent;
+    color: var(--blush);
+    cursor: pointer;
+    transition: background 0.4s, color 0.4s;
+  }
+
+  .btn-reconsider:hover { background: var(--crimson); color: var(--white); }
+
+  /* ── animations ── */
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes lineGrow {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); }
+  }
+
+  @keyframes heartPop {
+    0% { transform: scale(0); opacity: 0; }
+    60% { transform: scale(1.3); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+
+  @keyframes petal-fall {
+    0% { transform: translateY(-60px) rotate(0deg) translateX(0); opacity: 0.8; }
+    80% { opacity: 0.6; }
+    100% { transform: translateY(110vh) rotate(720deg) translateX(var(--drift)); opacity: 0; }
+  }
+
+  /* ── confetti burst ── */
+  .confetti-piece {
+    position: fixed;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    animation: confettiFall 2s ease forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translate(0,0) rotate(0); opacity: 1; }
+    100% { transform: translate(var(--cx), var(--cy)) rotate(720deg); opacity: 0; }
+  }
+
+  /* ── floating hearts on yes ── */
+  .float-heart {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    animation: floatUp 3s ease forwards;
+    font-size: 1.4rem;
+    filter: drop-shadow(0 0 8px rgba(194,24,91,0.6));
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(0.5); opacity: 1; }
+    100% { transform: translateY(-90vh) scale(1.2) translateX(var(--hx)); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="petals"></canvas>
+
+<!-- MAIN CONTENT -->
+<div id="main-content">
+
+  <!-- HERO -->
+  <section id="hero">
+    <p class="eyebrow">A letter written in heartbeats</p>
+    <h1 class="hero-name">Vidushi</h1>
+    <p class="hero-subtitle">There is something I have been wanting to ask you…</p>
+    <div class="scroll-hint">
+      <span>read on</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <div class="gradient-wrap">
+
+    <div class="divider"></div>
+
+    <!-- VERSE 1 -->
+    <div class="section" data-reveal>
+      <p class="section-label">I</p>
+      <p class="verse">
+        Before I met you,<br>
+        the world was merely <em>beautiful</em>.<br>
+        After you, it became <em>necessary</em>.
+      </p>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- VERSE 2 -->
+    <div class="section" data-reveal>
+      <p class="section-label">II</p>
+      <p class="verse">
+        You are the quiet in my noise,<br>
+        the warmth that finds me<br>
+        even when I forget to let it in.<br><br>
+        <em>You are my favourite feeling.</em>
+      </p>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ROSE SVG -->
+    <div class="rose-wrap" data-reveal>
+      <svg width="120" height="140" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- stem -->
+        <line x1="60" y1="100" x2="60" y2="138" stroke="#4A0000" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- leaves -->
+        <path d="M60 118 Q42 108 38 92 Q52 96 60 118Z" fill="#3A0000" opacity="0.8"/>
+        <path d="M60 118 Q78 108 82 92 Q68 96 60 118Z" fill="#3A0000" opacity="0.6"/>
+        <!-- petals outer -->
+        <ellipse cx="60" cy="72" rx="22" ry="30" fill="#7B0000" opacity="0.5" transform="rotate(-10 60 72)"/>
+        <ellipse cx="60" cy="72" rx="22" ry="30" fill="#7B0000" opacity="0.5" transform="rotate(30 60 72)"/>
+        <ellipse cx="60" cy="72" rx="22" ry="30" fill="#8B0000" opacity="0.5" transform="rotate(-50 60 72)"/>
+        <!-- petals mid -->
+        <ellipse cx="60" cy="70" rx="16" ry="22" fill="#A50000" transform="rotate(0 60 70)"/>
+        <ellipse cx="60" cy="70" rx="16" ry="22" fill="#A50000" opacity="0.8" transform="rotate(60 60 70)"/>
+        <ellipse cx="60" cy="70" rx="16" ry="22" fill="#A50000" opacity="0.8" transform="rotate(-60 60 70)"/>
+        <!-- center -->
+        <ellipse cx="60" cy="68" rx="9" ry="12" fill="#C2185B" opacity="0.9"/>
+        <ellipse cx="60" cy="66" rx="5" ry="7" fill="#E91E63"/>
+        <!-- gold center dot -->
+        <circle cx="60" cy="64" r="2.5" fill="#C9A96E"/>
+      </svg>
+    </div>
+
+    <!-- VERSE 3 -->
+    <div class="section" data-reveal>
+      <p class="section-label">III</p>
+      <p class="verse">
+        I still remember that one time,<br>
+        when you said you had to go to bed at 12.00 am<br>
+        and the clock stopped<br><br>
+        at 11.55 pm.<br>
+        You see, even time wants "us"?
+      </p>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- VERSE 4 -->
+    <div class="section" data-reveal>
+      <p class="section-label">IV</p>
+      <p class="verse">
+        And that one time<br>
+        When I was in a <em>cab</em> and <br>
+        it was dark<br>
+        and I asked if we could call<br>
+        for the first time<br>
+        and what happened next<br>
+        is "us."
+      </p>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- VERSE 5 -->
+    <div class="section" data-reveal>
+      <p class="section-label">V</p>
+      <p class="verse">
+        Finally here I am,<br>
+        heart in my hands,<br>
+        asking you<br>
+        the only question<br>
+        that has ever truly mattered to me.
+      </p>
+    </div>
+
+    <div class="divider"></div>
+
+  </div>
+
+  <!-- THE QUESTION -->
+  <section id="question" data-reveal>
+    <p class="question-label">The question</p>
+    <h2 class="big-question">Will you be mine,<br>forever & always?</h2>
+    <div class="answer-btns">
+      <button class="btn-yes" onclick="handleYes()">Yes, always ♥</button>
+      <button class="btn-no" onclick="handleNo()">I need a moment</button>
+    </div>
+  </section>
+
+</div><!-- /main-content -->
+
+<!-- YES SCREEN -->
+<div id="yes-screen">
+  <span class="yes-heart">♥</span>
+  <h2 class="yes-title">She said yes.</h2>
+  <p class="yes-body">
+    And just like that, the rest of our lives<br>
+    became the most beautiful story<br>
+    I have ever had the privilege to be part of.<br><br>
+    I love you, Vidushi. Now and always.
+  </p>
+</div>
+
+<!-- NO SCREEN -->
+<div id="no-screen">
+  <h2 class="no-title">That's okay.</h2>
+  <p class="no-body">
+    The heart knows its own time.<br>
+    I'll be here, patient and certain,<br>
+    for as long as it takes.<br><br>
+    You are worth every wait.
+  </p>
+  <button class="btn-reconsider" onclick="goBack()">Go back ↩</button>
+</div>
+
+<script>
+  /* ── Petal canvas ── */
+  const canvas = document.getElementById('petals');
+  const ctx = canvas.getContext('2d');
+  let petals = [];
+  const COLORS = ['#8B0000','#A50000','#C2185B','#D81B60','#6B0000','#B71C1C'];
+
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function createPetal() {
+    return {
+      x: Math.random() * canvas.width,
+      y: -20,
+      size: Math.random() * 7 + 3,
+      speedY: Math.random() * 1.2 + 0.4,
+      speedX: (Math.random() - 0.5) * 0.8,
+      rot: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - 0.5) * 0.05,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      opacity: Math.random() * 0.4 + 0.2,
+      sway: Math.random() * 0.02,
+      swayOffset: Math.random() * Math.PI * 2,
+      tick: 0
+    };
+  }
+
+  function drawPetal(p) {
+    ctx.save();
+    ctx.globalAlpha = p.opacity;
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, p.size, p.size * 1.7, 0, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function animatePetals() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (petals.length < 35) petals.push(createPetal());
+    petals = petals.filter(p => p.y < canvas.height + 30);
+    petals.forEach(p => {
+      p.tick++;
+      p.y += p.speedY;
+      p.x += p.speedX + Math.sin(p.tick * p.sway + p.swayOffset) * 0.5;
+      p.rot += p.rotSpeed;
+      drawPetal(p);
+    });
+    requestAnimationFrame(animatePetals);
+  }
+  animatePetals();
+
+  /* ── Scroll reveal ── */
+  const reveals = document.querySelectorAll('[data-reveal]');
+  const revealObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.2 });
+  reveals.forEach(el => revealObs.observe(el));
+
+  /* ── Gentle background music via Web Audio API ── */
+  let audioCtx;
+  let musicStarted = false;
+
+  function startMusic() {
+    if (musicStarted) return;
+    musicStarted = true;
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(0, audioCtx.currentTime);
+      masterGain.gain.linearRampToValueAtTime(0.08, audioCtx.currentTime + 4);
+      masterGain.connect(audioCtx.destination);
+
+      const reverb = audioCtx.createConvolver();
+      const reverbGain = audioCtx.createGain();
+      reverbGain.gain.value = 0.6;
+      const dryGain = audioCtx.createGain();
+      dryGain.gain.value = 0.4;
+
+      const rate = audioCtx.sampleRate;
+      const len = rate * 3;
+      const buf = audioCtx.createBuffer(2, len, rate);
+      for (let c = 0; c < 2; c++) {
+        const d = buf.getChannelData(c);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+      }
+      reverb.buffer = buf;
+
+      function playNote(freq, start, dur, vol = 0.5) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + start);
+        gain.gain.setValueAtTime(0, audioCtx.currentTime + start);
+        gain.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + start + 0.15);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + start + dur);
+        osc.connect(gain);
+        gain.connect(dryGain);
+        gain.connect(reverb);
+        reverb.connect(reverbGain);
+        reverbGain.connect(masterGain);
+        dryGain.connect(masterGain);
+        osc.start(audioCtx.currentTime + start);
+        osc.stop(audioCtx.currentTime + start + dur + 0.1);
+      }
+
+      const seq = [
+        [392,0,3],[329.6,0.6,3],[261.6,1.2,3],[220,1.8,3],
+        [349.2,3.6,3],[293.7,4.2,3],[246.9,4.8,3],[196,5.4,3],
+        [392,7.2,3],[329.6,7.8,3],[293.7,8.4,3],[246.9,9,3],
+        [329.6,10.8,3],[261.6,11.4,3],[220,12,3],[174.6,12.6,3],
+      ];
+
+      function playLoop(offset) {
+        seq.forEach(([f,s,d]) => playNote(f, s + offset, d, 0.35));
+        seq.forEach(([f,s,d]) => playNote(f*2, s + offset + 0.08, d * 0.6, 0.12));
+        setTimeout(() => playLoop(offset + 14.4), 14400);
+      }
+      playLoop(0);
+    } catch(e) {}
+  }
+
+  document.addEventListener('scroll', () => startMusic(), { once: true });
+  document.addEventListener('click', () => startMusic(), { once: true });
+  document.addEventListener('touchstart', () => startMusic(), { once: true });
+  setTimeout(() => startMusic(), 3000);
+
+  /* ── Yes / No handlers ── */
+  function handleYes() {
+    document.getElementById('main-content').style.display = 'none';
+    const yes = document.getElementById('yes-screen');
+    yes.style.display = 'flex';
+    launchHearts();
+    launchConfetti();
+    if (audioCtx) {
+      function playNote(freq, start, dur, vol) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + start);
+        gain.gain.setValueAtTime(0, audioCtx.currentTime + start);
+        gain.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + start + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + start + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + start);
+        osc.stop(audioCtx.currentTime + start + dur + 0.1);
+      }
+      [[523.2,0,0.3,0.4],[659.2,0.15,0.3,0.4],[783.9,0.3,0.5,0.4],[1046,0.6,0.8,0.3]].forEach(a => playNote(...a));
+    }
+  }
+
+  function handleNo() {
+    document.getElementById('main-content').style.display = 'none';
+    document.getElementById('no-screen').style.display = 'flex';
+  }
+
+  function goBack() {
+    document.getElementById('no-screen').style.display = 'none';
+    document.getElementById('main-content').style.display = 'block';
+    window.scrollTo({ top: document.getElementById('question').offsetTop - 80, behavior: 'smooth' });
+  }
+
+  function launchHearts() {
+    const emojis = ['♥','❤','💕'];
+    for (let i = 0; i < 20; i++) {
+      setTimeout(() => {
+        const h = document.createElement('div');
+        h.className = 'float-heart';
+        h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        h.style.left = (Math.random() * 90 + 5) + 'vw';
+        h.style.bottom = '5vh';
+        h.style.setProperty('--hx', (Math.random() * 100 - 50) + 'px');
+        h.style.animationDuration = (2.5 + Math.random() * 2) + 's';
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 4000);
+      }, i * 120);
+    }
+  }
+
+  function launchConfetti() {
+    const cols = ['#8B0000','#C2185B','#C9A96E','#FFB3C1','#ffffff'];
+    for (let i = 0; i < 50; i++) {
+      setTimeout(() => {
+        const c = document.createElement('div');
+        c.className = 'confetti-piece';
+        c.style.left = (Math.random() * 90 + 5) + 'vw';
+        c.style.top = '40vh';
+        c.style.background = cols[Math.floor(Math.random() * cols.length)];
+        c.style.setProperty('--cx', (Math.random() * 300 - 150) + 'px');
+        c.style.setProperty('--cy', (Math.random() * 300 - 100) + 'px');
+        c.style.animationDuration = (1.5 + Math.random()) + 's';
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 2500);
+      }, i * 40);
+    }
+  }
+</script>
+</body>
+</html>
